@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pg-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#17062d"/>
+      <stop offset="50%" stop-color="#0a061c"/>
+      <stop offset="100%" stop-color="#02112b"/>
+    </linearGradient>
+    <linearGradient id="pg-border" x1="2" y1="10" x2="62" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c026ff"/>
+      <stop offset="50%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#00d8ff"/>
+    </linearGradient>
+    <linearGradient id="pg-white" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dce7f7"/>
+    </linearGradient>
+    <linearGradient id="pg-arrow" x1="10" y1="52" x2="56" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d926ff"/>
+      <stop offset="40%" stop-color="#7c2ae8"/>
+      <stop offset="75%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#00e5ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle container -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pg-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="url(#pg-border)" stroke-width="1.75"/>
+
+  <!-- Stylized P: upper hook, middle arch, lower stem & bowl -->
+  <path d="M16.5 13.5H33.5C40.5 13.5 44.5 17 45.2 21.8L38 25.4C37.6 21.5 34.8 19.8 30.5 19.8H16.5V13.5Z" fill="url(#pg-white)"/>
+  <path d="M11.8 39.5C12.2 31.8 16.5 26.5 24 26.5H33.5C30.2 28.4 25.5 30.5 21.8 32.8C17.2 35.6 14 38.2 11.8 39.5Z" fill="url(#pg-white)"/>
+  <path d="M10.2 52.5L22.5 38.2V52.5H10.2Z" fill="url(#pg-white)"/>
+  <path d="M25.5 42.5V39.2C32.5 37.5 39.5 33.8 46.5 29.2C46.2 36.8 41.2 42.5 32.5 42.5H25.5Z" fill="url(#pg-white)"/>
+
+  <!-- Upward sweeping growth arrow -->
+  <path d="M10 52.5C13.5 39.5 22 33.5 32.5 29.5C39.2 27 44.5 23.5 48.2 19.5L45 16.2L57.2 12.2L54.8 24.8L51.4 21.5C46.5 27.2 40 31.4 32.8 34.2C22.5 38.2 14.8 43 10 52.5Z" fill="url(#pg-arrow)"/>
+</svg>

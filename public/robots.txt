@@ -1,0 +1,26 @@
+# robots.txt — premiergrowth.studio
+# Maintained for Googlebot compliance and efficient crawl budget usage.
+# Last updated: 2025
+
+# ── Allow all bots to crawl the public site ──────────────────────────────────
+User-agent: *
+Allow: /
+
+# Block access to private API routes and non-public internals
+Disallow: /api/
+Disallow: /_next/
+Disallow: /static/
+
+# ── Sitemap location ─────────────────────────────────────────────────────────
+Sitemap: https://premiergrowth.studio/sitemap.xml
+
+# ── Crawl-delay hint for lower-priority bots ─────────────────────────────────
+# (Googlebot ignores crawl-delay, it manages its own rate)
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: MJ12bot
+Crawl-delay: 30

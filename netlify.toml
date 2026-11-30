@@ -1,0 +1,75 @@
+# Netlify Configuration — premiergrowth.studio
+# Optimized for Next.js App Router, Edge Caching, and Canonical SEO Redirects
+
+[build]
+  command = "bunx prisma generate && bunx next build --webpack"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# ── Canonical Domain Enforcement (www -> apex) ───────────────────────────────
+[[redirects]]
+  from = "https://www.premiergrowth.studio/*"
+  to = "https://premiergrowth.studio/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.premiergrowth.studio/*"
+  to = "https://premiergrowth.studio/:splat"
+  status = 301
+  force = true
+
+# ── Edge Caching & Performance Headers ───────────────────────────────────────
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/countries-110m.json"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, immutable"
+
+# ── SEO Files (Fast propagation) ─────────────────────────────────────────────
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, s-maxage=3600"
+    Content-Type = "application/xml; charset=utf-8"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, s-maxage=86400"
+    Content-Type = "text/plain; charset=utf-8"
+
+# ── Global Security Headers ──────────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

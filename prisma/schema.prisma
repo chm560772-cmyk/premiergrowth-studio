@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("NETLIFY_DB_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  published Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Client {
+  id          String             @id @default(cuid())
+  email       String             @unique
+  username    String             @unique
+  name        String
+  company     String?
+  suspended   Boolean            @default(false)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  tickets     Ticket[]
+  sessions    ClientSession[]
+  otps        ClientOtp[]
+  attachments TicketAttachment[]
+}
+
+model ClientOtp {
+  id        String    @id @default(cuid())
+  clientId  String
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+model ClientSession {
+  id             String    @id @default(cuid())
+  clientId       String
+  client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique
+  ip             String?
+  userAgent      String?
+  lastActivityAt DateTime  @default(now())
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([clientId])
+}
+
+model AdminSession {
+  id                String    @id @default(cuid())
+  tokenHash         String    @unique
+  ip                String?
+  userAgent         String?
+  twoFactorVerified Boolean   @default(false)
+  lastActivityAt    DateTime  @default(now())
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+}
+
+model Ticket {
+  id          String             @id @default(cuid())
+  ticketId    String             @unique
+  clientId    String
+  client      Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  service     String
+  status      String             @default("open")
+  waMessageId String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  messages    TicketMessage[]
+  attachments TicketAttachment[]
+
+  @@index([clientId])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketRef String
+  ticket    Ticket   @relation(fields: [ticketRef], references: [id], onDelete: Cascade)
+  sender    String   // "client" | "agent" | "system"
+  body      String
+  waMsgId   String?
+  createdAt DateTime @default(now())
+
+  @@index([ticketRef, createdAt])
+}
+
+model TicketAttachment {
+  id           String   @id @default(cuid())
+  ticketRef    String
+  ticket       Ticket   @relation(fields: [ticketRef], references: [id], onDelete: Cascade)
+  clientId     String
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  originalName String
+  storageName  String   @unique
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  createdAt    DateTime @default(now())
+
+  @@index([ticketRef])
+  @@index([clientId])
+}
+
+model SecurityAuditLog {
+  id        String   @id @default(cuid())
+  actorType String   // "admin" | "client" | "anonymous" | "system"
+  actorId   String?
+  event     String
+  detail    String
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([event])
+}
