@@ -1,0 +1,15 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Service
+        run: |
+          curl -fsS -m 60 "https://premiergrowth-studio.onrender.com/robots.txt" -o /dev/null -w "onrender.com -> HTTP %{http_code} in %{time_total}s\n"
+          curl -fsS -m 60 "https://premiergrowth.studio/" -o /dev/null -w "premiergrowth.studio -> HTTP %{http_code} in %{time_total}s\n"
