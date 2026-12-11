@@ -35,6 +35,11 @@ interface TicketRow {
   id: string;
   ticketId: string;
   service: string;
+  subject?: string | null;
+  category?: string | null;
+  priority?: string;
+  summary?: string | null;
+  source?: string;
   status: string;
   createdAt: string;
   client: { id: string; name: string; email: string; username: string; suspended: boolean };
@@ -76,6 +81,8 @@ export default function OwnerAdminDashboardPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [tab, setTab] = useState<"tickets" | "clients" | "sessions" | "audit">("tickets");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [data, setData] = useState<DashboardData | null>(null);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [activeChatTicketId, setActiveChatTicketId] = useState<string | null>(null);
@@ -366,8 +373,8 @@ export default function OwnerAdminDashboardPage() {
           <div className="flex items-center gap-3">
             <ShieldCheck className="size-6 text-emerald-400" />
             <div>
-              <h1 className="text-lg font-semibold">premiergrowth.studio — Owner Command</h1>
-              <p className="text-xs text-zinc-400">2FA Verified · Strict Client Isolation Active</p>
+              <h1 className="text-lg font-semibold">premiergrowth.studio â€” Owner Command</h1>
+              <p className="text-xs text-zinc-400">2FA Verified Â· Strict Client Isolation Active</p>
             </div>
           </div>
 
@@ -443,7 +450,7 @@ export default function OwnerAdminDashboardPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
-                    {activeTicket.client.email} · {activeTicket.service}
+                    {activeTicket.client.email} Â· {activeTicket.service}
                   </p>
                 </div>
               </div>
@@ -560,9 +567,49 @@ export default function OwnerAdminDashboardPage() {
           </div>
         )}
 
-        {tab === "tickets" && !activeTicket && (
+        {tab === "tickets" && !activeTicket && (() => {
+          const allTickets = data?.tickets || [];
+          const categories = Array.from(
+            new Set(allTickets.map((t) => t.category || t.service).filter(Boolean))
+          );
+          const filteredTickets = allTickets.filter((t) => {
+            if (statusFilter !== "all" && t.status !== statusFilter) return false;
+            const cat = t.category || t.service;
+            if (categoryFilter !== "all" && cat !== categoryFilter) return false;
+            return true;
+          });
+
+          return (
           <div className="space-y-4">
-            {(!data?.tickets || data.tickets.length === 0) && (
+            {allTickets.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#151522] p-3.5">
+                <span className="text-xs font-medium text-zinc-400">Filter:</span>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded-xl border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white outline-none focus:border-[#7d84ef]"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="open">Open</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="rounded-xl border border-white/15 bg-black/40 px-3 py-1.5 text-xs text-white outline-none focus:border-[#7d84ef]"
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+                <span className="ml-auto text-xs text-zinc-400">
+                  Showing {filteredTickets.length} of {allTickets.length}
+                </span>
+              </div>
+            )}
+            {allTickets.length === 0 && (
               <div className="rounded-2xl border border-white/10 bg-[#151522] p-10 text-center space-y-2">
                 <MessageSquare className="size-8 text-[#7d84ef] mx-auto opacity-80" />
                 <h2 className="text-base font-semibold">No Client Tickets Yet</h2>
@@ -571,23 +618,53 @@ export default function OwnerAdminDashboardPage() {
                 </p>
               </div>
             )}
-            {data?.tickets.map((t) => {
+            {filteredTickets.map((t) => {
               const lastMsg = t.messages[t.messages.length - 1];
+              const priorityBadge =
+                t.priority === "high"
+                  ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                  : t.priority === "low"
+                    ? "bg-zinc-500/20 text-zinc-300 border border-zinc-500/30"
+                    : "bg-blue-500/15 text-blue-300 border border-blue-500/25";
               return (
                 <div key={t.id} className="rounded-2xl border border-white/10 bg-[#151522] p-5 space-y-3 hover:border-[#7d84ef]/40 transition">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold text-[#7d84ef]">#{t.ticketId}</span>
                         <span className="text-xs px-2 py-0.5 rounded-full bg-white/10">{t.status}</span>
-                        <span className="text-xs text-zinc-400">{t.service}</span>
-                        <span className="text-[11px] text-zinc-500">· {t.messages.length} msgs</span>
+                        {t.priority && (
+                          <span className={`text-[11px] px-2 py-0.5 rounded-full ${priorityBadge}`}>{t.priority}</span>
+                        )}
+                        <span className="text-xs text-zinc-400">{t.category || t.service}</span>
+                        {t.source && t.source !== "web" && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            {t.source}
+                          </span>
+                        )}
+                        <span className="text-[11px] text-zinc-500">Â· {t.messages.length} msgs</span>
                       </div>
+                      {t.subject && (
+                        <p className="text-sm font-medium text-white mt-1.5">{t.subject}</p>
+                      )}
                       <p className="text-sm mt-1">
-                        {t.client.name} <span className="text-zinc-400">(@{t.client.username} · {t.client.email})</span>
+                        {t.client.name} <span className="text-zinc-400">(@{t.client.username} Â· {t.client.email})</span>
                       </p>
+                      {t.summary && (
+                        <p className="text-xs text-zinc-300/90 mt-1.5 max-w-2xl">{t.summary}</p>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
+                      <select
+                        value={t.status}
+                        onChange={(e) => handleReplyTicket(t.ticketId, e.target.value)}
+                        className="rounded-xl border border-white/15 bg-black/40 px-2.5 py-2 text-xs text-white outline-none focus:border-[#7d84ef]"
+                        title="Change status"
+                      >
+                        <option value="open">open</option>
+                        <option value="in-progress">in-progress</option>
+                        <option value="resolved">resolved</option>
+                      </select>
                       <button
                         onClick={() => setActiveChatTicketId(t.ticketId)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#7d84ef] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
@@ -615,7 +692,8 @@ export default function OwnerAdminDashboardPage() {
               );
             })}
           </div>
-        )}
+          );
+        })()}
 
         {/* Clients Tab */}
         {tab === "clients" && (
@@ -668,7 +746,7 @@ export default function OwnerAdminDashboardPage() {
                     <span className="font-mono text-[#7d84ef]">@{c.username}</span>{" "}
                     <span className="text-zinc-400">({c.email})</span>
                     <div className="text-[11px] text-zinc-500 mt-0.5">
-                      ID: {c.id} · Tickets: {c._count.tickets}
+                      ID: {c.id} Â· Tickets: {c._count.tickets}
                     </div>
                   </div>
                   <button
@@ -722,7 +800,7 @@ export default function OwnerAdminDashboardPage() {
                   <span className="text-zinc-300">{log.detail}</span>
                 </div>
                 <span className="text-[11px] font-mono text-zinc-500">
-                  {log.ip || "unknown"} · {new Date(log.createdAt).toLocaleString()}
+                  {log.ip || "unknown"} Â· {new Date(log.createdAt).toLocaleString()}
                 </span>
               </div>
             ))}
