@@ -94,6 +94,11 @@ model Ticket {
   clientId    String
   client      Client             @relation(fields: [clientId], references: [id], onDelete: Cascade)
   service     String
+  subject     String?
+  category    String?
+  priority    String             @default("normal")
+  summary     String?
+  source      String             @default("web")
   status      String             @default("open")
   waMessageId String?
   createdAt   DateTime           @default(now())
@@ -102,6 +107,8 @@ model Ticket {
   attachments TicketAttachment[]
 
   @@index([clientId])
+  @@index([status])
+  @@index([category])
 }
 
 model TicketMessage {
